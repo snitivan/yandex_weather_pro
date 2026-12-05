@@ -192,7 +192,6 @@ class YandexWeatherData:
     pressure_pa: float | None = None
     humidity: int | None = None
     cloudiness: float | None = None
-    visibility: int | None = None
     prec_prob: int | None = None
     prec_strength: int | None = None
     prec_type: int | None = None

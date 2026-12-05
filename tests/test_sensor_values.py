@@ -1,6 +1,8 @@
 """Тесты извлечения значений сенсоров."""
 
+import json
 from datetime import datetime, time, timedelta, timezone
+from pathlib import Path
 
 from custom_components.yandex_weather_pro.core.models import (
     AggregatedWeather, YandexWeatherData, GeomagneticData, MagneticStormLevel,
@@ -8,9 +10,11 @@ from custom_components.yandex_weather_pro.core.models import (
     DailyForecast, DaypartForecast,
 )
 from custom_components.yandex_weather_pro.sensor import (
-    SENSORS, _VALUE_GETTERS, KP_DAY_OFFSETS, _TOMORROW_FIELDS,
-    _max_kp_for_day, _tomorrow_value, _build_sun_time,
+    SENSORS, _VALUE_GETTERS, KP_DAY_OFFSETS, _TOMORROW_FIELDS, _SUN_COUNTDOWN_FIELDS,
+    _max_kp_for_day, _max_kp_next_72h, _tomorrow_value, _time_until_sun_event,
 )
+
+PACKAGE_DIR = Path(__file__).resolve().parent.parent / "custom_components" / "yandex_weather_pro"
 
 TZ_OFFSET = 8
 TZ = timezone(timedelta(hours=TZ_OFFSET))
@@ -30,9 +34,26 @@ def make_data(**overrides) -> AggregatedWeather:
 
 
 def test_every_sensor_key_has_extractor():
-    known = set(_VALUE_GETTERS) | set(KP_DAY_OFFSETS) | set(_TOMORROW_FIELDS) | {"sunrise", "sunset"}
+    known = (
+        set(_VALUE_GETTERS) | set(KP_DAY_OFFSETS) | set(_TOMORROW_FIELDS)
+        | set(_SUN_COUNTDOWN_FIELDS) | {"kp_max_72h"}
+    )
     missing = [s.key for s in SENSORS if s.key not in known]
     assert missing == []
+
+
+def test_all_sensors_enabled_and_translated():
+    for description in SENSORS:
+        assert description.entity_registry_enabled_default is not False, description.key
+        assert description.translation_key == description.key, description.key
+
+
+def test_translation_files_cover_all_sensors():
+    keys = {s.key for s in SENSORS}
+    for rel in ("strings.json", "translations/ru.json", "translations/en.json"):
+        content = json.loads((PACKAGE_DIR / rel).read_text(encoding="utf-8"))
+        translated = set(content["entity"]["sensor"])
+        assert translated == keys, f"{rel}: {keys ^ translated}"
 
 
 def test_simple_getters():
@@ -69,7 +90,8 @@ def test_aqi_unavailable_returns_none():
 def test_sun_moon_missing():
     data = make_data()
     assert _VALUE_GETTERS["moon_phase"](data) is None
-    assert _build_sun_time(data, TZ_OFFSET, "sunrise") is None
+    assert _VALUE_GETTERS["sunrise"](data) is None
+    assert _VALUE_GETTERS["sunset"](data) is None
 
 
 def test_max_kp_per_day():
@@ -116,15 +138,54 @@ def test_tomorrow_missing_part():
     assert _tomorrow_value(data, "tomorrow_temp_max_night") is None
 
 
-def test_build_sun_time():
-    today = datetime.now(TZ).date().isoformat()
+def test_sunrise_sunset_are_local_time_strings():
+    data = make_data(sun_moon=SunMoonData(sunrise="08:24", sunset="16:51"))
+    assert _VALUE_GETTERS["sunrise"](data) == "08:24"
+    assert _VALUE_GETTERS["sunset"](data) == "16:51"
+
+
+def test_time_until_sun_events_today(freezer):
+    freezer.move_to("2026-12-06T08:00:00+08:00")
+    data = make_data(sun_moon=SunMoonData(sunrise="10:30", sunset="19:14"))
+    assert _time_until_sun_event(data, TZ_OFFSET, "sunrise") == "2ч 30м"
+    assert _time_until_sun_event(data, TZ_OFFSET, "sunset") == "11ч 14м"
+
+
+def test_time_until_after_event_uses_tomorrow(freezer):
+    freezer.move_to("2026-12-06T20:00:00+08:00")
+    tomorrow = DailyForecast(date="2026-12-07", sunrise="08:26", sunset="16:50")
     data = make_data(
         sun_moon=SunMoonData(sunrise="08:24", sunset="16:51"),
-        daily_forecasts=[DailyForecast(date=today)],
+        daily_forecasts=[DailyForecast(date="2026-12-06"), tomorrow],
     )
-    sunrise = _build_sun_time(data, TZ_OFFSET, "sunrise")
-    assert sunrise == datetime.fromisoformat(f"{today}T08:24:00+08:00")
-    assert sunrise.tzinfo is not None
+    # Оба события сегодня прошли — отсчёт до завтрашних из прогноза
+    assert _time_until_sun_event(data, TZ_OFFSET, "sunrise") == "12ч 26м"
+    assert _time_until_sun_event(data, TZ_OFFSET, "sunset") == "20ч 50м"
 
-    data.sun_moon.sunrise = "bad"
-    assert _build_sun_time(data, TZ_OFFSET, "sunrise") is None
+
+def test_time_until_after_event_without_tomorrow_forecast(freezer):
+    freezer.move_to("2026-12-06T20:00:00+08:00")
+    data = make_data(sun_moon=SunMoonData(sunrise="08:24", sunset="16:51"))
+    # Завтрашнего прогноза нет — используется сегодняшнее время + 1 день
+    assert _time_until_sun_event(data, TZ_OFFSET, "sunset") == "20ч 51м"
+
+
+def test_time_until_missing_data():
+    assert _time_until_sun_event(make_data(), TZ_OFFSET, "sunrise") is None
+    data = make_data(sun_moon=SunMoonData(sunrise=None, sunset="19:14"))
+    assert _time_until_sun_event(data, TZ_OFFSET, "sunrise") is None
+    data = make_data(sun_moon=SunMoonData(sunrise="bad", sunset="19:14"))
+    assert _time_until_sun_event(data, TZ_OFFSET, "sunrise") is None
+
+
+def test_max_kp_next_72h():
+    now = datetime.now(timezone.utc)
+    forecast = [
+        {"time": (now - timedelta(hours=5)).isoformat(), "kp_index": 8.0},   # прошлое — не учитывается
+        {"time": (now + timedelta(hours=1)).isoformat(), "kp_index": 3.0},
+        {"time": (now + timedelta(hours=70)).isoformat(), "kp_index": 6.0},
+        {"time": (now + timedelta(hours=80)).isoformat(), "kp_index": 9.0},  # за горизонтом — не учитывается
+    ]
+    data = make_data(geomagnetic=GeomagneticData(forecast=forecast))
+    assert _max_kp_next_72h(data) == 6.0
+    assert _max_kp_next_72h(make_data()) is None

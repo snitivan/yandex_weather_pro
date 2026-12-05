@@ -33,5 +33,48 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "kp_index": { "name": "Kp Index" },
+      "storm_level": { "name": "Magnetic Storm Level" },
+      "yandex_temperature": { "name": "Temperature" },
+      "yandex_feels_like": { "name": "Feels Like Temperature" },
+      "yandex_condition_ru": { "name": "Weather Condition" },
+      "yandex_uv_index": { "name": "UV Index" },
+      "yandex_uv_level": { "name": "UV Level" },
+      "yandex_pressure_mm": { "name": "Pressure" },
+      "yandex_humidity": { "name": "Humidity" },
+      "yandex_cloudiness": { "name": "Cloudiness" },
+      "yandex_prec_prob": { "name": "Precipitation Probability" },
+      "yandex_is_thunder": { "name": "Thunderstorm" },
+      "sunrise": { "name": "Sunrise" },
+      "sunset": { "name": "Sunset" },
+      "time_until_sunrise": { "name": "Time Until Sunrise" },
+      "time_until_sunset": { "name": "Time Until Sunset" },
+      "daylight_duration": { "name": "Daylight Duration" },
+      "moon_phase": { "name": "Moon Phase" },
+      "moon_day": { "name": "Moon Day" },
+      "aqi": { "name": "Air Quality Index" },
+      "aqi_level": { "name": "Air Quality Level" },
+      "pm25": { "name": "PM2.5" },
+      "pm10": { "name": "PM10" },
+      "soil_temperature": { "name": "Soil Temperature" },
+      "dew_point": { "name": "Dew Point" },
+      "api_daily_remaining": { "name": "Yandex API Daily Remaining" },
+      "api_monthly_remaining": { "name": "Yandex API Monthly Remaining" },
+      "kp_max_today": { "name": "Max Kp Today" },
+      "kp_max_tomorrow": { "name": "Max Kp Tomorrow" },
+      "kp_max_day_after": { "name": "Max Kp Day After Tomorrow" },
+      "kp_max_72h": { "name": "Max Kp Next 72 Hours" },
+      "tomorrow_temp_max_day": { "name": "Tomorrow Max Temp (Day)" },
+      "tomorrow_temp_min_day": { "name": "Tomorrow Min Temp (Day)" },
+      "tomorrow_condition_day": { "name": "Tomorrow Condition (Day)" },
+      "tomorrow_prec_prob_day": { "name": "Tomorrow Precipitation Probability (Day)" },
+      "tomorrow_wind_speed_day": { "name": "Tomorrow Wind Speed (Day)" },
+      "tomorrow_temp_max_night": { "name": "Tomorrow Max Temp (Night)" },
+      "tomorrow_temp_min_night": { "name": "Tomorrow Min Temp (Night)" },
+      "tomorrow_condition_night": { "name": "Tomorrow Condition (Night)" }
+    }
   }
 }

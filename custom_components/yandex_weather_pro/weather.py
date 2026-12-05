@@ -120,10 +120,6 @@ class UnifiedWeatherEntity(UnifiedWeatherBaseEntity, WeatherEntity):
         return _ha_condition(self.coordinator.data.yandex.condition)
 
     @property
-    def native_visibility(self) -> float | None:
-        return self.coordinator.data.yandex.visibility
-
-    @property
     def uv_index(self) -> float | None:
         return self.coordinator.data.yandex.uv_index
 

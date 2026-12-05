@@ -302,7 +302,6 @@ class WeatherAggregator:
             pressure_pa=fact.get("pressure_pa"),
             humidity=fact.get("humidity"),
             cloudiness=fact.get("cloudness"),
-            visibility=fact.get("visibility"),
             prec_prob=fact.get("prec_prob"),
             prec_strength=fact.get("prec_strength"),
             prec_type=fact.get("prec_type"),

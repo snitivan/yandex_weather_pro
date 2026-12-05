@@ -33,5 +33,48 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "kp_index": { "name": "Kp-индекс" },
+      "storm_level": { "name": "Уровень магнитной бури" },
+      "yandex_temperature": { "name": "Температура" },
+      "yandex_feels_like": { "name": "Ощущаемая температура" },
+      "yandex_condition_ru": { "name": "Погодные условия" },
+      "yandex_uv_index": { "name": "УФ-индекс" },
+      "yandex_uv_level": { "name": "Уровень УФ" },
+      "yandex_pressure_mm": { "name": "Давление" },
+      "yandex_humidity": { "name": "Влажность" },
+      "yandex_cloudiness": { "name": "Облачность" },
+      "yandex_prec_prob": { "name": "Вероятность осадков" },
+      "yandex_is_thunder": { "name": "Гроза" },
+      "sunrise": { "name": "Восход" },
+      "sunset": { "name": "Закат" },
+      "time_until_sunrise": { "name": "Время до восхода" },
+      "time_until_sunset": { "name": "Время до заката" },
+      "daylight_duration": { "name": "Продолжительность светового дня" },
+      "moon_phase": { "name": "Фаза Луны" },
+      "moon_day": { "name": "Лунный день" },
+      "aqi": { "name": "Индекс качества воздуха" },
+      "aqi_level": { "name": "Качество воздуха" },
+      "pm25": { "name": "PM2.5" },
+      "pm10": { "name": "PM10" },
+      "soil_temperature": { "name": "Температура почвы" },
+      "dew_point": { "name": "Точка росы" },
+      "api_daily_remaining": { "name": "Остаток лимита API Яндекса за сутки" },
+      "api_monthly_remaining": { "name": "Остаток лимита API Яндекса за месяц" },
+      "kp_max_today": { "name": "Макс. Kp сегодня" },
+      "kp_max_tomorrow": { "name": "Макс. Kp завтра" },
+      "kp_max_day_after": { "name": "Макс. Kp послезавтра" },
+      "kp_max_72h": { "name": "Макс. Kp за 72 часа" },
+      "tomorrow_temp_max_day": { "name": "Завтра: макс. температура (день)" },
+      "tomorrow_temp_min_day": { "name": "Завтра: мин. температура (день)" },
+      "tomorrow_condition_day": { "name": "Завтра: условия (день)" },
+      "tomorrow_prec_prob_day": { "name": "Завтра: вероятность осадков (день)" },
+      "tomorrow_wind_speed_day": { "name": "Завтра: скорость ветра (день)" },
+      "tomorrow_temp_max_night": { "name": "Завтра: макс. температура (ночь)" },
+      "tomorrow_temp_min_night": { "name": "Завтра: мин. температура (ночь)" },
+      "tomorrow_condition_night": { "name": "Завтра: условия (ночь)" }
+    }
   }
 }
