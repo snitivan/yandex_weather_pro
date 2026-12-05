@@ -37,7 +37,18 @@
   "entity": {
     "sensor": {
       "kp_index": { "name": "Kp Index" },
-      "storm_level": { "name": "Magnetic Storm Level" },
+      "storm_level": {
+        "name": "Magnetic Storm Level",
+        "state": {
+          "quiet": "Quiet",
+          "unsettled": "Unsettled",
+          "minor_storm_G1": "Minor storm G1",
+          "moderate_storm_G2": "Moderate storm G2",
+          "strong_storm_G3": "Strong storm G3",
+          "severe_storm_G4": "Severe storm G4",
+          "extreme_storm_G5": "Extreme storm G5"
+        }
+      },
       "yandex_temperature": { "name": "Temperature" },
       "yandex_feels_like": { "name": "Feels Like Temperature" },
       "yandex_condition_ru": { "name": "Weather Condition" },
@@ -47,7 +58,10 @@
       "yandex_humidity": { "name": "Humidity" },
       "yandex_cloudiness": { "name": "Cloudiness" },
       "yandex_prec_prob": { "name": "Precipitation Probability" },
-      "yandex_is_thunder": { "name": "Thunderstorm" },
+      "yandex_is_thunder": {
+        "name": "Thunderstorm",
+        "state": { "yes": "Yes", "no": "No" }
+      },
       "sunrise": { "name": "Sunrise" },
       "sunset": { "name": "Sunset" },
       "time_until_sunrise": { "name": "Time Until Sunrise" },

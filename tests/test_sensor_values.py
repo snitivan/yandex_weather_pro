@@ -76,9 +76,27 @@ def test_zero_cloudiness_is_not_none():
 
 def test_thunder_states():
     data = make_data()
-    assert _VALUE_GETTERS["yandex_is_thunder"](data) == "off"
+    assert _VALUE_GETTERS["yandex_is_thunder"](data) == "no"
     data.yandex.is_thunder = True
-    assert _VALUE_GETTERS["yandex_is_thunder"](data) == "on"
+    assert _VALUE_GETTERS["yandex_is_thunder"](data) == "yes"
+
+
+def test_enum_sensors_and_state_translations():
+    from homeassistant.components.sensor import SensorDeviceClass
+
+    storm = next(d for d in SENSORS if d.key == "storm_level")
+    assert storm.device_class == SensorDeviceClass.ENUM
+    assert set(storm.options) == {level.value for level in MagneticStormLevel}
+
+    thunder = next(d for d in SENSORS if d.key == "yandex_is_thunder")
+    assert thunder.device_class == SensorDeviceClass.ENUM
+    assert set(thunder.options) == {"yes", "no"}
+
+    for rel in ("strings.json", "translations/ru.json", "translations/en.json"):
+        content = json.loads((PACKAGE_DIR / rel).read_text(encoding="utf-8"))
+        sensors = content["entity"]["sensor"]
+        assert set(sensors["storm_level"]["state"]) == set(storm.options), rel
+        assert set(sensors["yandex_is_thunder"]["state"]) == {"yes", "no"}, rel
 
 
 def test_aqi_unavailable_returns_none():

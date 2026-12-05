@@ -20,7 +20,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import UnifiedWeatherConfigEntry
 from .coordinator import UnifiedWeatherCoordinator
-from .core.models import AggregatedWeather
+from .core.models import AggregatedWeather, MagneticStormLevel
 from .entity import UnifiedWeatherBaseEntity
 
 _LOGGER = logging.getLogger(__name__)
@@ -39,6 +39,8 @@ SENSORS: list[SensorEntityDescription] = [
     SensorEntityDescription(
         key="storm_level",
         translation_key="storm_level",
+        device_class=SensorDeviceClass.ENUM,
+        options=[level.value for level in MagneticStormLevel],
         icon="mdi:alert-circle",
     ),
 
@@ -110,6 +112,8 @@ SENSORS: list[SensorEntityDescription] = [
     SensorEntityDescription(
         key="yandex_is_thunder",
         translation_key="yandex_is_thunder",
+        device_class=SensorDeviceClass.ENUM,
+        options=["yes", "no"],
         icon="mdi:weather-lightning",
     ),
 
@@ -318,7 +322,7 @@ _VALUE_GETTERS: dict[str, Callable[[AggregatedWeather], Any]] = {
     "yandex_humidity": lambda d: d.yandex.humidity,
     "yandex_cloudiness": lambda d: d.yandex.cloudiness * 100 if d.yandex.cloudiness is not None else None,
     "yandex_prec_prob": lambda d: d.yandex.prec_prob,
-    "yandex_is_thunder": lambda d: "on" if d.yandex.is_thunder else "off",
+    "yandex_is_thunder": lambda d: "yes" if d.yandex.is_thunder else "no",
     # Солнце и луна (время "ЧЧ:ММ" в местном времени точки)
     "sunrise": lambda d: d.sun_moon.sunrise if d.sun_moon else None,
     "sunset": lambda d: d.sun_moon.sunset if d.sun_moon else None,
