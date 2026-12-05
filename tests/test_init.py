@@ -1,8 +1,22 @@
 """Тест слияния данных записи и опций (опции имеют приоритет)."""
 
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
 from custom_components.yandex_weather_pro import _merged_config
+
+MANIFEST_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "custom_components" / "yandex_weather_pro" / "manifest.json"
+)
+
+
+def test_manifest_key_order():
+    """Требование hassfest: domain, name, затем остальные ключи по алфавиту."""
+    keys = list(json.loads(MANIFEST_PATH.read_text(encoding="utf-8")))
+    assert keys[:2] == ["domain", "name"]
+    assert keys[2:] == sorted(keys[2:])
 
 
 def test_options_override_data():
