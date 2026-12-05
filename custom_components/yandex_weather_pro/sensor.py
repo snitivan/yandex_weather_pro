@@ -222,7 +222,7 @@ SENSORS: list[SensorEntityDescription] = [
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
 
-    # === Kp-прогноз на 7 дней ===
+    # === Kp-прогноз: сегодня + 3 дня (горизонт данных NOAA) ===
     SensorEntityDescription(
         key="kp_max_today",
         name="Max Kp Today",
@@ -252,31 +252,6 @@ SENSORS: list[SensorEntityDescription] = [
         icon="mdi:magnet",
         entity_registry_enabled_default=False,
     ),
-    SensorEntityDescription(
-        key="kp_max_in_4_days",
-        name="Max Kp in 4 Days",
-        native_unit_of_measurement="Kp",
-        state_class=SensorStateClass.MEASUREMENT,
-        icon="mdi:magnet",
-        entity_registry_enabled_default=False,
-    ),
-    SensorEntityDescription(
-        key="kp_max_in_5_days",
-        name="Max Kp in 5 Days",
-        native_unit_of_measurement="Kp",
-        state_class=SensorStateClass.MEASUREMENT,
-        icon="mdi:magnet",
-        entity_registry_enabled_default=False,
-    ),
-    SensorEntityDescription(
-        key="kp_max_in_6_days",
-        name="Max Kp in 6 Days",
-        native_unit_of_measurement="Kp",
-        state_class=SensorStateClass.MEASUREMENT,
-        icon="mdi:magnet",
-        entity_registry_enabled_default=False,
-    ),
-
     # === Прогноз погоды: завтра ===
     SensorEntityDescription(
         key="tomorrow_temp_max_day",
@@ -379,9 +354,6 @@ KP_DAY_OFFSETS: dict[str, int] = {
     "kp_max_tomorrow": 1,
     "kp_max_day_after": 2,
     "kp_max_in_3_days": 3,
-    "kp_max_in_4_days": 4,
-    "kp_max_in_5_days": 5,
-    "kp_max_in_6_days": 6,
 }
 
 # Ключ -> (часть дня, атрибут) для прогноза на завтра

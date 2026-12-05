@@ -1,7 +1,7 @@
 """Тесты парсинга и логики агрегатора (без сетевых запросов)."""
 
 import asyncio
-from datetime import timezone
+from datetime import datetime, timezone
 
 import pytest
 
@@ -116,7 +116,8 @@ def test_fetch_noaa(agg, monkeypatch):
     records = [
         {"time_tag": "2026-12-05T00:00:00Z", "kp": 2.0, "observed": "observed"},
         {"time_tag": "bad", "kp": 1.0},
-        {"time_tag": "2026-12-05T03:00:00Z", "kp": 5.3, "observed": "predicted"},
+        {"time_tag": "2026-12-05T03:00:00Z", "kp": 5.3, "observed": "estimated"},
+        {"time_tag": "2026-12-08T00:00:00Z", "kp": 2.0, "observed": "predicted"},
     ]
 
     async def fake_fetch(session, url, headers=None):
@@ -125,12 +126,48 @@ def test_fetch_noaa(agg, monkeypatch):
     monkeypatch.setattr(agg, "_fetch_with_timeout", fake_fetch)
     result = asyncio.run(agg._fetch_noaa(session=None))
 
+    # Текущее значение — последняя observed/estimated, а не прогноз из будущего
     assert result.kp_index == 5.3
     assert result.storm_level == MagneticStormLevel.MINOR_STORM_G1
-    assert result.timestamp.tzinfo == timezone.utc
-    assert len(result.forecast) == 2  # запись с битым временем пропущена
+    assert result.timestamp == datetime(2026, 12, 5, 3, 0, tzinfo=timezone.utc)
+    assert len(result.forecast) == 3  # запись с битым временем пропущена
     assert result.forecast[1]["storm_level"] == "minor_storm_G1"
-    assert result.forecast[1]["observed"] == "predicted"
+    assert result.forecast[1]["observed"] == "estimated"
+    assert result.forecast[-1]["observed"] == "predicted"
+
+
+def test_fetch_noaa_current_not_from_future(agg, monkeypatch):
+    """Регрессия: data[-1] — прогноз на 3 дня вперёд, текущий Kp берётся из observed/estimated."""
+    records = [
+        {"time_tag": "2026-12-05T12:00:00Z", "kp": 1.67, "observed": "observed"},
+        {"time_tag": "2026-12-05T15:00:00Z", "kp": 4.67, "observed": "estimated"},
+        {"time_tag": "2026-12-08T00:00:00Z", "kp": 2.0, "observed": "predicted"},
+    ]
+
+    async def fake_fetch(session, url, headers=None):
+        return records
+
+    monkeypatch.setattr(agg, "_fetch_with_timeout", fake_fetch)
+    result = asyncio.run(agg._fetch_noaa(session=None))
+
+    assert result.kp_index == 4.67
+    assert result.timestamp == datetime(2026, 12, 5, 15, 0, tzinfo=timezone.utc)
+
+
+def test_fetch_noaa_uses_noaa_scale(agg, monkeypatch):
+    """Уровень бури берётся из официальной шкалы noaa_scale (Kp 4.67 -> G1)."""
+    records = [
+        {"time_tag": "2026-12-05T21:00:00Z", "kp": 4.67, "observed": "estimated", "noaa_scale": "G1"},
+    ]
+
+    async def fake_fetch(session, url, headers=None):
+        return records
+
+    monkeypatch.setattr(agg, "_fetch_with_timeout", fake_fetch)
+    result = asyncio.run(agg._fetch_noaa(session=None))
+
+    assert result.kp_index == 4.67
+    assert result.storm_level == MagneticStormLevel.MINOR_STORM_G1
 
 
 def test_fetch_noaa_invalid_data(agg, monkeypatch):

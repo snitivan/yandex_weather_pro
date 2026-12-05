@@ -163,6 +163,15 @@ class WeatherAggregator:
             parsed = parsed.replace(tzinfo=timezone.utc)
         return parsed
 
+    # Официальная шкала NOAA из поля noaa_scale (округлённый Kp)
+    _NOAA_SCALE_TO_LEVEL = {
+        "G1": MagneticStormLevel.MINOR_STORM_G1,
+        "G2": MagneticStormLevel.MODERATE_STORM_G2,
+        "G3": MagneticStormLevel.STRONG_STORM_G3,
+        "G4": MagneticStormLevel.SEVERE_STORM_G4,
+        "G5": MagneticStormLevel.EXTREME_STORM_G5,
+    }
+
     @staticmethod
     def _kp_to_storm_level(kp: float) -> MagneticStormLevel:
         """Классифицирует Kp-индекс по шкале NOAA G."""
@@ -452,7 +461,14 @@ class WeatherAggregator:
                 return self._cached_noaa
             return GeomagneticData()
 
-        latest_record = data[-1]
+        # Текущее значение — последняя запись observed/estimated, а не data[-1]:
+        # продукт NOAA упорядочен от прошлого к будущему и заканчивается
+        # прогнозом на 3 дня вперёд
+        current_records = [
+            r for r in data
+            if isinstance(r, dict) and r.get("observed") in ("observed", "estimated")
+        ]
+        latest_record = current_records[-1] if current_records else data[-1]
         try:
             kp_value = float(latest_record.get("kp", 0))
             time_str = latest_record.get("time_tag", "").replace("Z", "")
@@ -479,9 +495,13 @@ class WeatherAggregator:
                 "observed": record.get("observed", "unknown"),
             })
 
+        storm_level = (
+            self._NOAA_SCALE_TO_LEVEL.get(latest_record.get("noaa_scale"))
+            or self._kp_to_storm_level(kp_value)
+        )
         result = GeomagneticData(
             kp_index=kp_value,
-            storm_level=self._kp_to_storm_level(kp_value),
+            storm_level=storm_level,
             timestamp=timestamp,
             forecast=forecast,
             last_updated=datetime.now(timezone.utc),
