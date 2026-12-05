@@ -4,7 +4,7 @@
   "codeowners": ["@snitivan"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/your_repo/yandex_weather_pro",
+  "documentation": "https://github.com/snitivan/yandex_weather_pro",
   "iot_class": "cloud_polling",
   "requirements": ["aiohttp>=3.9.0"],
   "version": "1.0.0",

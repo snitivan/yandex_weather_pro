@@ -32,8 +32,14 @@ class UnifiedWeatherCoordinator(DataUpdateCoordinator[AggregatedWeather]):
         yandex_api_key: str | None,
         tz_offset: int = 0,
         waqi_token: str | None = None,
+        enable_noaa: bool = True,
+        enable_waqi: bool = True,
+        enable_open_meteo: bool = True,
     ):
         self.tz_offset = tz_offset
+        self.enable_noaa = enable_noaa
+        self.enable_waqi = enable_waqi
+        self.enable_open_meteo = enable_open_meteo
 
         config_path = Path(hass.config.config_dir)
         legacy_dir = config_path / LEGACY_CACHE_DIR_NAME
@@ -55,6 +61,9 @@ class UnifiedWeatherCoordinator(DataUpdateCoordinator[AggregatedWeather]):
             openmeteo_interval=OPEN_METEO_UPDATE_INTERVAL_MINUTES,
             tz_offset=tz_offset,
             waqi_token=waqi_token,
+            enable_noaa=enable_noaa,
+            enable_waqi=enable_waqi,
+            enable_openmeteo=enable_open_meteo,
         )
 
         super().__init__(

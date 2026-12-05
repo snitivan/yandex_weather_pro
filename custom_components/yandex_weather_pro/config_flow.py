@@ -7,6 +7,7 @@ from homeassistant.core import callback
 from .const import (
     DOMAIN, CONF_LATITUDE, CONF_LONGITUDE,
     CONF_YANDEX_API_KEY, CONF_TIMEZONE_OFFSET, CONF_WAQI_TOKEN,
+    CONF_ENABLE_NOAA, CONF_ENABLE_WAQI, CONF_ENABLE_OPEN_METEO,
     DEFAULT_TIMEZONE_OFFSET,
 )
 
@@ -37,6 +38,9 @@ class UnifiedWeatherConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Optional(CONF_YANDEX_API_KEY, default=""): str,
             vol.Optional(CONF_WAQI_TOKEN, default=""): str,
             vol.Required(CONF_TIMEZONE_OFFSET, default=DEFAULT_TIMEZONE_OFFSET): TZ_OFFSET_SCHEMA,
+            vol.Required(CONF_ENABLE_NOAA, default=True): bool,
+            vol.Required(CONF_ENABLE_WAQI, default=True): bool,
+            vol.Required(CONF_ENABLE_OPEN_METEO, default=True): bool,
         })
 
         return self.async_show_form(step_id="user", data_schema=data_schema)
@@ -68,5 +72,17 @@ class UnifiedWeatherOptionsFlow(config_entries.OptionsFlow):
                     CONF_WAQI_TOKEN,
                     default=config.get(CONF_WAQI_TOKEN, ""),
                 ): str,
+                vol.Required(
+                    CONF_ENABLE_NOAA,
+                    default=config.get(CONF_ENABLE_NOAA, True),
+                ): bool,
+                vol.Required(
+                    CONF_ENABLE_WAQI,
+                    default=config.get(CONF_ENABLE_WAQI, True),
+                ): bool,
+                vol.Required(
+                    CONF_ENABLE_OPEN_METEO,
+                    default=config.get(CONF_ENABLE_OPEN_METEO, True),
+                ): bool,
             }),
         )

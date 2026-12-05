@@ -9,7 +9,10 @@
           "longitude": "Долгота",
           "yandex_api_key": "API ключ Яндекс.Погоды (опционально)",
           "waqi_token": "API токен WAQI (опционально, по умолчанию demo)",
-          "timezone_offset": "Часовой пояс (смещение от UTC, например 8 для Иркутска)"
+          "timezone_offset": "Часовой пояс (смещение от UTC, например 8 для Иркутска)",
+          "enable_noaa": "Геомагнитная обстановка (NOAA)",
+          "enable_waqi": "Качество воздуха (WAQI)",
+          "enable_open_meteo": "Доп. метрики: почва и точка росы (Open-Meteo)"
         }
       }
     },
@@ -23,7 +26,10 @@
         "title": "Yandex Weather Pro - Параметры",
         "data": {
           "timezone_offset": "Часовой пояс (смещение от UTC)",
-          "waqi_token": "API токен WAQI (опционально, по умолчанию demo)"
+          "waqi_token": "API токен WAQI (опционально, по умолчанию demo)",
+          "enable_noaa": "Геомагнитная обстановка (NOAA)",
+          "enable_waqi": "Качество воздуха (WAQI)",
+          "enable_open_meteo": "Доп. метрики: почва и точка росы (Open-Meteo)"
         }
       }
     }

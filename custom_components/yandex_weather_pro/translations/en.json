@@ -9,7 +9,10 @@
           "longitude": "Longitude",
           "yandex_api_key": "Yandex Weather API key (optional)",
           "waqi_token": "WAQI API token (optional, defaults to demo)",
-          "timezone_offset": "Timezone offset from UTC (e.g. 8 for Irkutsk)"
+          "timezone_offset": "Timezone offset from UTC (e.g. 8 for Irkutsk)",
+          "enable_noaa": "Geomagnetic activity (NOAA)",
+          "enable_waqi": "Air quality (WAQI)",
+          "enable_open_meteo": "Extra metrics: soil and dew point (Open-Meteo)"
         }
       }
     },
@@ -23,7 +26,10 @@
         "title": "Yandex Weather Pro - Options",
         "data": {
           "timezone_offset": "Timezone offset from UTC",
-          "waqi_token": "WAQI API token (optional, defaults to demo)"
+          "waqi_token": "WAQI API token (optional, defaults to demo)",
+          "enable_noaa": "Geomagnetic activity (NOAA)",
+          "enable_waqi": "Air quality (WAQI)",
+          "enable_open_meteo": "Extra metrics: soil and dew point (Open-Meteo)"
         }
       }
     }

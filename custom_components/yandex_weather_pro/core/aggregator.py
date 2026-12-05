@@ -48,12 +48,18 @@ class WeatherAggregator:
         openmeteo_interval: int = 60,
         tz_offset: int = 0,
         waqi_token: str | None = None,
+        enable_noaa: bool = True,
+        enable_waqi: bool = True,
+        enable_openmeteo: bool = True,
     ):
         self.lat = lat
         self.lon = lon
         self.yandex_api_key = yandex_api_key
         self.waqi_token = waqi_token or "demo"
         self.tz_offset = tz_offset
+        self.enable_noaa = enable_noaa
+        self.enable_waqi = enable_waqi
+        self.enable_openmeteo = enable_openmeteo
         self.cache = WeatherCache(cache_dir, cache_ttl_hours=2)
 
         self.yandex_interval = timedelta(minutes=yandex_interval)
@@ -430,6 +436,8 @@ class WeatherAggregator:
 
     async def _fetch_noaa(self, session: aiohttp.ClientSession) -> GeomagneticData:
         """Получает данные Kp-индекса от NOAA (история + прогноз в одном JSON)."""
+        if not self.enable_noaa:
+            return GeomagneticData()
         if not self._should_update(self._last_noaa_update, self.noaa_interval):
             _LOGGER.debug("NOAA: using cached data (interval not reached)")
             if self._cached_noaa:
@@ -486,6 +494,8 @@ class WeatherAggregator:
 
     async def _fetch_waqi(self, session: aiohttp.ClientSession) -> AirQualityData:
         """Получает данные о качестве воздуха от WAQI."""
+        if not self.enable_waqi:
+            return AirQualityData()
         if not self._should_update(self._last_waqi_update, self.waqi_interval):
             _LOGGER.debug("WAQI: using cached data (interval not reached)")
             if self._cached_waqi:
@@ -534,6 +544,8 @@ class WeatherAggregator:
 
     async def _fetch_openmeteo(self, session: aiohttp.ClientSession) -> OpenMeteoData:
         """Получает дополнительные метрики от Open-Meteo."""
+        if not self.enable_openmeteo:
+            return OpenMeteoData()
         if not self._should_update(self._last_openmeteo_update, self.openmeteo_interval):
             _LOGGER.debug("Open-Meteo: using cached data (interval not reached)")
             if self._cached_openmeteo:

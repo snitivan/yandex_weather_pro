@@ -24,6 +24,9 @@ CONF_LONGITUDE = "longitude"
 CONF_YANDEX_API_KEY = "yandex_api_key"
 CONF_TIMEZONE_OFFSET = "timezone_offset"
 CONF_WAQI_TOKEN = "waqi_token"
+CONF_ENABLE_NOAA = "enable_noaa"
+CONF_ENABLE_WAQI = "enable_waqi"
+CONF_ENABLE_OPEN_METEO = "enable_open_meteo"
 
 DEFAULT_TIMEZONE_OFFSET = 8
 WAQI_DEMO_TOKEN = "demo"

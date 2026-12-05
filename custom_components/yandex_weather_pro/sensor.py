@@ -343,7 +343,7 @@ SENSORS: list[SensorEntityDescription] = [
 _VALUE_GETTERS: dict[str, Callable[[AggregatedWeather], Any]] = {
     # Геомагнитные данные
     "kp_index": lambda d: d.geomagnetic.kp_index,
-    "storm_level": lambda d: d.geomagnetic.storm_level.value,
+    "storm_level": lambda d: d.geomagnetic.storm_level.value if d.geomagnetic.kp_index is not None else None,
     # Яндекс.Погода
     "yandex_temperature": lambda d: d.yandex.temperature,
     "yandex_feels_like": lambda d: d.yandex.feels_like,
@@ -395,6 +395,24 @@ _TOMORROW_FIELDS: dict[str, tuple[str, str]] = {
     "tomorrow_temp_min_night": ("night", "temp_min"),
     "tomorrow_condition_night": ("night", "condition_ru"),
 }
+
+
+# Ключи сенсоров по источникам данных (для отключения источников в настройках)
+NOAA_SENSOR_KEYS = {"kp_index", "storm_level"} | set(KP_DAY_OFFSETS)
+WAQI_SENSOR_KEYS = {"aqi", "aqi_level", "pm25", "pm10"}
+OPEN_METEO_SENSOR_KEYS = {"soil_temperature", "dew_point"}
+
+
+def _enabled_descriptions(coordinator: UnifiedWeatherCoordinator) -> list[SensorEntityDescription]:
+    """Описания сенсоров только для включённых источников."""
+    disabled: set[str] = set()
+    if not coordinator.enable_noaa:
+        disabled |= NOAA_SENSOR_KEYS
+    if not coordinator.enable_waqi:
+        disabled |= WAQI_SENSOR_KEYS
+    if not coordinator.enable_open_meteo:
+        disabled |= OPEN_METEO_SENSOR_KEYS
+    return [d for d in SENSORS if d.key not in disabled]
 
 
 def _user_tz(tz_offset: int) -> timezone:
@@ -467,7 +485,10 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
 
     async_add_entities(
-        [UnifiedWeatherSensor(coordinator, description, entry.entry_id) for description in SENSORS],
+        [
+            UnifiedWeatherSensor(coordinator, description, entry.entry_id)
+            for description in _enabled_descriptions(coordinator)
+        ],
         True,
     )
 

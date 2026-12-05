@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant
 from .const import (
     CONF_LATITUDE, CONF_LONGITUDE, CONF_YANDEX_API_KEY,
     CONF_TIMEZONE_OFFSET, CONF_WAQI_TOKEN, DEFAULT_TIMEZONE_OFFSET,
+    CONF_ENABLE_NOAA, CONF_ENABLE_WAQI, CONF_ENABLE_OPEN_METEO,
 )
 from .coordinator import UnifiedWeatherCoordinator
 
@@ -37,6 +38,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: UnifiedWeatherConfigEntr
         yandex_api_key=config.get(CONF_YANDEX_API_KEY) or None,
         tz_offset=config.get(CONF_TIMEZONE_OFFSET, DEFAULT_TIMEZONE_OFFSET),
         waqi_token=config.get(CONF_WAQI_TOKEN) or None,
+        enable_noaa=config.get(CONF_ENABLE_NOAA, True),
+        enable_waqi=config.get(CONF_ENABLE_WAQI, True),
+        enable_open_meteo=config.get(CONF_ENABLE_OPEN_METEO, True),
     )
     await coordinator.async_config_entry_first_refresh()
 
