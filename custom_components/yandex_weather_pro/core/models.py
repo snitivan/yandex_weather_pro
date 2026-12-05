@@ -107,11 +107,11 @@ class MagneticStormLevel(Enum):
     """Уровни магнитной активности по шкале NOAA."""
     QUIET = "quiet"
     UNSETTLED = "unsettled"
-    MINOR_STORM_G1 = "minor_storm_G1"
-    MODERATE_STORM_G2 = "moderate_storm_G2"
-    STRONG_STORM_G3 = "strong_storm_G3"
-    SEVERE_STORM_G4 = "severe_storm_G4"
-    EXTREME_STORM_G5 = "extreme_storm_G5"
+    MINOR_STORM_G1 = "minor_storm_g1"
+    MODERATE_STORM_G2 = "moderate_storm_g2"
+    STRONG_STORM_G3 = "strong_storm_g3"
+    SEVERE_STORM_G4 = "severe_storm_g4"
+    EXTREME_STORM_G5 = "extreme_storm_g5"
 
 
 @dataclass

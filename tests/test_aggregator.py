@@ -131,7 +131,7 @@ def test_fetch_noaa(agg, monkeypatch):
     assert result.storm_level == MagneticStormLevel.MINOR_STORM_G1
     assert result.timestamp == datetime(2026, 12, 5, 3, 0, tzinfo=timezone.utc)
     assert len(result.forecast) == 3  # запись с битым временем пропущена
-    assert result.forecast[1]["storm_level"] == "minor_storm_G1"
+    assert result.forecast[1]["storm_level"] == "minor_storm_g1"
     assert result.forecast[1]["observed"] == "estimated"
     assert result.forecast[-1]["observed"] == "predicted"
 

@@ -42,11 +42,11 @@
         "state": {
           "quiet": "Спокойно",
           "unsettled": "Неустойчиво",
-          "minor_storm_G1": "Слабая буря G1",
-          "moderate_storm_G2": "Умеренная буря G2",
-          "strong_storm_G3": "Сильная буря G3",
-          "severe_storm_G4": "Очень сильная буря G4",
-          "extreme_storm_G5": "Экстремальная буря G5"
+          "minor_storm_g1": "Слабая буря G1",
+          "moderate_storm_g2": "Умеренная буря G2",
+          "strong_storm_g3": "Сильная буря G3",
+          "severe_storm_g4": "Очень сильная буря G4",
+          "extreme_storm_g5": "Экстремальная буря G5"
         }
       },
       "yandex_temperature": { "name": "Температура" },

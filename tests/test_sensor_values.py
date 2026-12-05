@@ -92,11 +92,16 @@ def test_enum_sensors_and_state_translations():
     assert thunder.device_class == SensorDeviceClass.ENUM
     assert set(thunder.options) == {"yes", "no"}
 
+    import re
     for rel in ("strings.json", "translations/ru.json", "translations/en.json"):
         content = json.loads((PACKAGE_DIR / rel).read_text(encoding="utf-8"))
         sensors = content["entity"]["sensor"]
         assert set(sensors["storm_level"]["state"]) == set(storm.options), rel
         assert set(sensors["yandex_is_thunder"]["state"]) == {"yes", "no"}, rel
+        # Требование hassfest: ключи переводов только [a-z0-9-_]+
+        for sensor in sensors.values():
+            for state_key in sensor.get("state", {}):
+                assert re.fullmatch(r"[a-z0-9-_]+", state_key), (rel, state_key)
 
 
 def test_aqi_unavailable_returns_none():

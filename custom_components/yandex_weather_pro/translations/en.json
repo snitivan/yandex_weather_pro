@@ -42,11 +42,11 @@
         "state": {
           "quiet": "Quiet",
           "unsettled": "Unsettled",
-          "minor_storm_G1": "Minor storm G1",
-          "moderate_storm_G2": "Moderate storm G2",
-          "strong_storm_G3": "Strong storm G3",
-          "severe_storm_G4": "Severe storm G4",
-          "extreme_storm_G5": "Extreme storm G5"
+          "minor_storm_g1": "Minor storm G1",
+          "moderate_storm_g2": "Moderate storm G2",
+          "strong_storm_g3": "Strong storm G3",
+          "severe_storm_g4": "Severe storm G4",
+          "extreme_storm_g5": "Extreme storm G5"
         }
       },
       "yandex_temperature": { "name": "Temperature" },
