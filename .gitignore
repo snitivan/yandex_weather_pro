@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Тесты и покрытие
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE и инструменты
+.vscode/
+.idea/
+.qwen/
+
+# ОС
+Thumbs.db
+Desktop.ini
+
+# Локальный кэш интеграции (если HA запущен с конфигом внутри репо)
+unified_weather_cache/
+yandex_weather_pro_cache/

@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Yandex Weather Pro - Настройка",
+        "description": "Введите параметры для агрегации погодных данных",
+        "data": {
+          "latitude": "Широта",
+          "longitude": "Долгота",
+          "yandex_api_key": "API ключ Яндекс.Погоды (опционально)",
+          "waqi_token": "API токен WAQI (опционально, по умолчанию demo)",
+          "timezone_offset": "Часовой пояс (смещение от UTC, например 8 для Иркутска)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Интеграция уже настроена"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Yandex Weather Pro - Параметры",
+        "data": {
+          "timezone_offset": "Часовой пояс (смещение от UTC)",
+          "waqi_token": "API токен WAQI (опционально, по умолчанию demo)"
+        }
+      }
+    }
+  }
+}
