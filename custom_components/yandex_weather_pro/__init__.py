@@ -42,6 +42,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: UnifiedWeatherConfigEntr
         enable_waqi=config.get(CONF_ENABLE_WAQI, True),
         enable_open_meteo=config.get(CONF_ENABLE_OPEN_METEO, True),
     )
+    await coordinator.async_setup()
     await coordinator.async_config_entry_first_refresh()
 
     entry.runtime_data = coordinator

@@ -42,29 +42,26 @@ class UnifiedWeatherCoordinator(DataUpdateCoordinator[AggregatedWeather]):
         self.enable_open_meteo = enable_open_meteo
 
         config_path = Path(hass.config.config_dir)
-        legacy_dir = config_path / LEGACY_CACHE_DIR_NAME
-        cache_base = config_path / CACHE_DIR_NAME
-        # Переносим старый кэш при переименовании домена, чтобы не потерять
-        # счётчики запросов и время последнего запроса к Яндексу
-        if legacy_dir.is_dir() and not cache_base.exists():
-            legacy_dir.rename(cache_base)
-
+        self._legacy_dir = config_path / LEGACY_CACHE_DIR_NAME
+        self._cache_base = config_path / CACHE_DIR_NAME
         # Отдельная поддиректория на каждую локацию, чтобы несколько
         # конфигурационных записей не делили кэш и счётчики запросов
-        cache_dir = str(cache_base / f"{lat}_{lon}")
-
-        self.aggregator = WeatherAggregator(
-            lat, lon, yandex_api_key, cache_dir=cache_dir,
-            yandex_interval=YANDEX_UPDATE_INTERVAL_MINUTES,
-            noaa_interval=NOAA_UPDATE_INTERVAL_MINUTES,
-            waqi_interval=WAQI_UPDATE_INTERVAL_MINUTES,
-            openmeteo_interval=OPEN_METEO_UPDATE_INTERVAL_MINUTES,
-            tz_offset=tz_offset,
-            waqi_token=waqi_token,
-            enable_noaa=enable_noaa,
-            enable_waqi=enable_waqi,
-            enable_openmeteo=enable_open_meteo,
-        )
+        self._aggregator_kwargs = {
+            "lat": lat,
+            "lon": lon,
+            "yandex_api_key": yandex_api_key,
+            "cache_dir": str(self._cache_base / f"{lat}_{lon}"),
+            "yandex_interval": YANDEX_UPDATE_INTERVAL_MINUTES,
+            "noaa_interval": NOAA_UPDATE_INTERVAL_MINUTES,
+            "waqi_interval": WAQI_UPDATE_INTERVAL_MINUTES,
+            "openmeteo_interval": OPEN_METEO_UPDATE_INTERVAL_MINUTES,
+            "tz_offset": tz_offset,
+            "waqi_token": waqi_token,
+            "enable_noaa": enable_noaa,
+            "enable_waqi": enable_waqi,
+            "enable_openmeteo": enable_open_meteo,
+        }
+        self.aggregator: WeatherAggregator | None = None
 
         super().__init__(
             hass,
@@ -72,6 +69,17 @@ class UnifiedWeatherCoordinator(DataUpdateCoordinator[AggregatedWeather]):
             name=DOMAIN,
             update_interval=timedelta(minutes=MAIN_UPDATE_INTERVAL_MINUTES),
         )
+
+    async def async_setup(self) -> None:
+        """Создаёт агрегатор в executor: его конструктор выполняет файловый I/O."""
+        self.aggregator = await self.hass.async_add_executor_job(self._create_aggregator)
+
+    def _create_aggregator(self) -> WeatherAggregator:
+        # Переносим старый кэш при переименовании домена, чтобы не потерять
+        # счётчики запросов и время последнего запроса к Яндексу
+        if self._legacy_dir.is_dir() and not self._cache_base.exists():
+            self._legacy_dir.rename(self._cache_base)
+        return WeatherAggregator(**self._aggregator_kwargs)
 
     async def _async_update_data(self) -> AggregatedWeather:
         """Fetch data from all sources."""
